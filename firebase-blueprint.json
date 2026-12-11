@@ -1,0 +1,305 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public Call Bridge player profile and aggregate statistics.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "avatarSeed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "gamesPlayed": {
+          "type": "integer"
+        },
+        "gamesWon": {
+          "type": "integer"
+        },
+        "totalOriginalScore": {
+          "type": "number"
+        },
+        "totalMultipliedScore": {
+          "type": "number"
+        },
+        "bestMultipliedScore": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "avatarSeed",
+        "gamesPlayed",
+        "gamesWon",
+        "totalOriginalScore",
+        "totalMultipliedScore",
+        "bestMultipliedScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Owner-only PII and personal preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "soundEnabled": {
+          "type": "boolean"
+        },
+        "preferredMultiplier": {
+          "type": "integer",
+          "enum": [1, 2, 3, 5]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "soundEnabled",
+        "preferredMultiplier",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Global Call Bridge leaderboard record keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "gamesPlayed": {
+          "type": "integer"
+        },
+        "gamesWon": {
+          "type": "integer"
+        },
+        "totalMultipliedScore": {
+          "type": "number"
+        },
+        "bestMultipliedScore": {
+          "type": "number"
+        },
+        "winRate": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "gamesPlayed",
+        "gamesWon",
+        "totalMultipliedScore",
+        "bestMultipliedScore",
+        "winRate",
+        "updatedAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Completed Call Bridge match record showing original and multiplied scores.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["offline", "online"]
+        },
+        "roomCode": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "multiplier": {
+          "type": "integer",
+          "enum": [1, 2, 3, 5]
+        },
+        "roundsCount": {
+          "type": "integer"
+        },
+        "winnerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "winnerSeat": {
+          "type": "integer"
+        },
+        "playerSeat": {
+          "type": "integer"
+        },
+        "playerOriginalScore": {
+          "type": "number"
+        },
+        "playerMultipliedScore": {
+          "type": "number"
+        },
+        "standings": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "matchId",
+        "ownerId",
+        "mode",
+        "roomCode",
+        "multiplier",
+        "roundsCount",
+        "winnerName",
+        "winnerSeat",
+        "playerSeat",
+        "playerOriginalScore",
+        "playerMultipliedScore",
+        "standings",
+        "createdAt"
+      ]
+    },
+    "RoomListing": {
+      "title": "RoomListing",
+      "description": "Public/private multiplayer room metadata synchronized with the real-time game server.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[A-Z0-9]{6}$"
+        },
+        "hostId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "isPrivate": {
+          "type": "boolean"
+        },
+        "multiplier": {
+          "type": "integer",
+          "enum": [1, 2, 3, 5]
+        },
+        "roundsCount": {
+          "type": "integer"
+        },
+        "playerCount": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "playing", "finished"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "roomCode",
+        "hostId",
+        "hostName",
+        "isPrivate",
+        "multiplier",
+        "roundsCount",
+        "playerCount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/public/profile": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public profile statistics for a player."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Private PII and player settings isolated to owner."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public leaderboard entries ordered by multiplied score."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Completed match history records owned by the player."
+    },
+    "/rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/RoomListing" },
+      "description": "Multiplayer room directory entries."
+    }
+  }
+}

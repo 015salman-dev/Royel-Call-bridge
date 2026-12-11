@@ -1,0 +1,6 @@
+{
+  "name": "Royal Call Bridge",
+  "description": "4-player Call Bridge card game with intelligent AI bots, online multiplayer rooms, score multipliers, profiles, leaderboards, and match history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,239 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-Z0-9]{6}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidMultiplier(m) {
+      return m is int && (m == 1 || m == 2 || m == 3 || m == 5);
+    }
+
+    function isValidUserPublicProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'avatarSeed', 'gamesPlayed', 'gamesWon',
+        'totalOriginalScore', 'totalMultipliedScore', 'bestMultipliedScore',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'displayName', 'avatarSeed', 'gamesPlayed', 'gamesWon',
+        'totalOriginalScore', 'totalMultipliedScore', 'bestMultipliedScore',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.uid == userId &&
+      isValidId(data.uid) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32 &&
+      data.avatarSeed is string && data.avatarSeed.size() >= 1 && data.avatarSeed.size() <= 64 &&
+      data.gamesPlayed is int && data.gamesPlayed >= 0 &&
+      data.gamesWon is int && data.gamesWon >= 0 && data.gamesWon <= data.gamesPlayed &&
+      data.totalOriginalScore is number &&
+      data.totalMultipliedScore is number &&
+      data.bestMultipliedScore is number &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'email', 'soundEnabled', 'preferredMultiplier', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'soundEnabled', 'preferredMultiplier', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid == userId &&
+      isValidId(data.uid) &&
+      data.email is string && data.email.size() <= 128 &&
+      data.soundEnabled is bool &&
+      isValidMultiplier(data.preferredMultiplier) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'gamesPlayed', 'gamesWon',
+        'totalMultipliedScore', 'bestMultipliedScore', 'winRate', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'displayName', 'gamesPlayed', 'gamesWon',
+        'totalMultipliedScore', 'bestMultipliedScore', 'winRate', 'updatedAt'
+      ]) &&
+      data.uid == userId &&
+      isValidId(data.uid) &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32 &&
+      data.gamesPlayed is int && data.gamesPlayed >= 0 &&
+      data.gamesWon is int && data.gamesWon >= 0 && data.gamesWon <= data.gamesPlayed &&
+      data.totalMultipliedScore is number &&
+      data.bestMultipliedScore is number &&
+      data.winRate is number && data.winRate >= 0 && data.winRate <= 100 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMatchRecord(data, matchId) {
+      return data.keys().hasAll([
+        'matchId', 'ownerId', 'mode', 'roomCode', 'multiplier', 'roundsCount',
+        'winnerName', 'winnerSeat', 'playerSeat', 'playerOriginalScore',
+        'playerMultipliedScore', 'standings', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'matchId', 'ownerId', 'mode', 'roomCode', 'multiplier', 'roundsCount',
+        'winnerName', 'winnerSeat', 'playerSeat', 'playerOriginalScore',
+        'playerMultipliedScore', 'standings', 'createdAt'
+      ]) &&
+      data.matchId == matchId &&
+      isValidId(data.matchId) &&
+      data.ownerId == request.auth.uid &&
+      isValidId(data.ownerId) &&
+      data.mode is string && (data.mode == 'offline' || data.mode == 'online') &&
+      data.roomCode is string && data.roomCode.size() <= 12 &&
+      isValidMultiplier(data.multiplier) &&
+      data.roundsCount is int && data.roundsCount >= 1 && data.roundsCount <= 13 &&
+      data.winnerName is string && data.winnerName.size() >= 1 && data.winnerName.size() <= 32 &&
+      data.winnerSeat is int && data.winnerSeat >= 0 && data.winnerSeat <= 3 &&
+      data.playerSeat is int && data.playerSeat >= 0 && data.playerSeat <= 3 &&
+      data.playerOriginalScore is number &&
+      data.playerMultipliedScore is number &&
+      data.standings is list && data.standings.size() == 4 && data.standings[0] is map &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidRoomListing(data, roomCode) {
+      return data.keys().hasAll([
+        'roomCode', 'hostId', 'hostName', 'isPrivate', 'multiplier',
+        'roundsCount', 'playerCount', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'roomCode', 'hostId', 'hostName', 'isPrivate', 'multiplier',
+        'roundsCount', 'playerCount', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.roomCode == roomCode &&
+      isValidRoomCode(data.roomCode) &&
+      isValidId(data.hostId) &&
+      data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 32 &&
+      data.isPrivate is bool &&
+      isValidMultiplier(data.multiplier) &&
+      data.roundsCount is int && data.roundsCount >= 1 && data.roundsCount <= 10 &&
+      data.playerCount is int && data.playerCount >= 1 && data.playerCount <= 4 &&
+      data.status is string && (data.status == 'waiting' || data.status == 'playing' || data.status == 'finished') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/public/profile {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if false;
+      allow create: if isEmailVerified() && isOwner(userId) && isValidId(userId) &&
+        isValidUserPublicProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isEmailVerified() && isOwner(userId) && isValidId(userId) &&
+        isValidUserPublicProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'avatarSeed', 'gamesPlayed', 'gamesWon',
+          'totalOriginalScore', 'totalMultipliedScore', 'bestMultipliedScore', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /users/{userId}/private/info {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isEmailVerified() && isOwner(userId) && isValidId(userId) &&
+        isValidUserPrivateInfo(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isEmailVerified() && isOwner(userId) && isValidId(userId) &&
+        isValidUserPrivateInfo(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'soundEnabled', 'preferredMultiplier', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && existing().gamesPlayed >= 0;
+      allow create: if isEmailVerified() && isOwner(userId) && isValidId(userId) &&
+        isValidLeaderboardEntry(incoming(), userId) &&
+        incoming().updatedAt == request.time;
+      allow update: if isEmailVerified() && isOwner(userId) && isValidId(userId) &&
+        isValidLeaderboardEntry(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'gamesPlayed', 'gamesWon',
+          'totalMultipliedScore', 'bestMultipliedScore', 'winRate', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /matches/{matchId} {
+      allow get: if isSignedIn() && isValidId(matchId) && (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isEmailVerified() && isValidId(matchId) &&
+        isValidMatchRecord(incoming(), matchId) &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /rooms/{roomCode} {
+      allow get: if isSignedIn() && isValidRoomCode(roomCode) &&
+        (resource == null || existing().isPrivate == false || existing().hostId == request.auth.uid);
+      allow list: if isSignedIn() && existing().isPrivate == false && existing().status == 'waiting';
+      allow create: if isEmailVerified() && isValidRoomCode(roomCode) &&
+        isValidRoomListing(incoming(), roomCode) &&
+        incoming().hostId == request.auth.uid &&
+        incoming().status == 'waiting' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isEmailVerified() && isValidRoomCode(roomCode) &&
+        isValidRoomListing(incoming(), roomCode) &&
+        existing().hostId == request.auth.uid &&
+        existing().status != 'finished' &&
+        incoming().roomCode == existing().roomCode &&
+        incoming().hostId == existing().hostId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'hostName', 'isPrivate', 'multiplier', 'roundsCount', 'playerCount', 'status', 'updatedAt'
+        ]);
+      allow delete: if isSignedIn() && isValidRoomCode(roomCode) && existing().hostId == request.auth.uid;
+    }
+  }
+}
